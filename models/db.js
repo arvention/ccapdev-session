@@ -2,11 +2,21 @@
 // import module `mongoose`
 const mongoose = require('mongoose');
 
+// import module `dotenv`
+const dotenv = require('dotenv')
+
 // import module `User` from `../models/UserModel.js`
 const User = require('./UserModel.js');
 
 // ccapdev-session is the name of the database
-const url = 'mongodb+srv://arrenantioquia_db_user:A4BxaeLufl53rCj2@cluster0.fjfm6o2.mongodb.net/ccapdev-session';
+dotenv.config()
+var user = process.env.DB_USER
+var pw = process.env.DB_PW
+var cluster = process.env.DB_CLUSTER
+var name = process.env.DB_NAME
+
+const url = 'mongodb+srv://' + user + ':' + pw + '@' + cluster + '/' + name;
+// const url = 'mongodb+srv://arrenantioquia_db_user:A4BxaeLufl53rCj2@cluster0.fjfm6o2.mongodb.net/ccapdev-session';
 
 // additional connection options
 // const options = {

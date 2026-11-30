@@ -2,6 +2,9 @@
 // import module `express`
 const express = require('express');
 
+// import module `dotenv`
+const dotenv = require('dotenv')
+
 // import module `hbs`
 const hbs = require('hbs');
 
@@ -21,7 +24,8 @@ const routes = require('./routes/routes.js');
 const db = require('./models/db.js');
 
 const app = express();
-const port = 9090;
+dotenv.config();
+const port = process.env.PORT;
 
 // set `hbs` as view engine
 app.set('view engine', 'hbs');
@@ -42,7 +46,7 @@ db.connect();
 // use `express-session`` middleware and set its options
 // use `MongoStore` as server-side session storage
 app.use(session({
-    'secret': 'ccapdev-session',
+    'secret': process.env.SECRET,
     'resave': false,
     'saveUninitialized': false,
     store: MongoStore.create({client: mongoose.connection.getClient()})
