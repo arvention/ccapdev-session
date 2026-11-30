@@ -53,7 +53,7 @@ const loginController = {
         executed when the client sends an HTTP POST request `/login`
         as defined in `../routes/routes.js`
     */
-    postLogIn: function (req, res) {
+    postLogIn: async function (req, res) {
 
         /*
             when submitting forms using HTTP POST method
@@ -71,78 +71,57 @@ const loginController = {
             this function finds a document from collection `users`
             where `idNum` is equal to `idNum`
         */
-        db.findOne(User, {idNum: idNum}, '', function (result) {
+        var result = await db.findOne(User, {idNum: idNum}, '');
 
-            // if a user with `idNum` equal to `idNum` exists
-            if(result) {
+        // if a user with `idNum` equal to `idNum` exists
+        if(result) {
 
-                var user = {
-                    fName: result.fName,
-                    lName: result.lName,
-                    idNum: result.idNum
-                };
+            var user = {
+                fName: result.fName,
+                lName: result.lName,
+                idNum: result.idNum
+            };
+
+            /*
+                use compare() method of module `bcrypt`
+                to check if the password entered by the user
+                is equal to the hashed password in the database
+            */
+            var equal = await bcrypt.compare(pw, result.pw);
+
+            /*
+                if the entered password
+                match the hashed password from the database
+            */
+            if(equal) {
 
                 /*
-                    use compare() method of module `bcrypt`
-                    to check if the password entered by the user
-                    is equal to the hashed password in the database
+                    stores `user.idNum` to `req.session.idNum`
+                    stores `user.fName` to `req.session.name`
+
+                    these values are stored to the `req.session` object
+                    to indicate that a user is logged-in
+                    these values will be removed
+                    if the user logs-out from the web application
                 */
-                bcrypt.compare(pw, result.pw, function(err, equal) {
+                req.session.idNum = user.idNum;
+                req.session.name = user.fName;
 
-                    /*
-                        if the entered password
-                        match the hashed password from the database
-                    */
-                    if(equal) {
-
-                        /*
-                            stores `user.idNum` to `req.session.idNum`
-                            stores `user.fName` to `req.session.name`
-
-                            these values are stored to the `req.session` object
-                            to indicate that a user is logged-in
-                            these values will be removed
-                            if the user logs-out from the web application
-                        */
-                        req.session.idNum = user.idNum;
-                        req.session.name = user.fName;
-
-                        /*
-                            redirects the client to `/profile/idNum`
-                            where `idNum` is equal
-                            to the `idNum` entered by the user
-                            defined in `../routes/routes.js`
-                            which calls getProfile() method
-                            defined in `./profileController.js`
-                        */
-                        res.redirect('/profile/' + user.idNum);
-                    }
-
-                    /*
-                        else if the entered password
-                        does not match the hashed password from the database
-                    */
-                    else {
-
-                        /*
-                            sets `details.flag` to false
-                            to hide the profile and logout tabs in the nav bar
-                        */
-                        var details = {
-                            flag: false,
-                            error: `ID Number and/or Password is incorrect.`
-                        };
-
-                        /*
-                            render `../views/login.hbs`
-                            display the errors
-                        */
-                        res.render('login', details);
-                    }
-                });
+                /*
+                    redirects the client to `/profile/idNum`
+                    where `idNum` is equal
+                    to the `idNum` entered by the user
+                    defined in `../routes/routes.js`
+                    which calls getProfile() method
+                    defined in `./profileController.js`
+                */
+                res.redirect('/profile/' + user.idNum);
             }
 
-            // else if a user with `idNum` equal to `idNum` does not exist
+            /*
+                else if the entered password
+                does not match the hashed password from the database
+            */
             else {
 
                 /*
@@ -160,7 +139,26 @@ const loginController = {
                 */
                 res.render('login', details);
             }
-        });
+        }
+
+        // else if a user with `idNum` equal to `idNum` does not exist
+        else {
+
+            /*
+                sets `details.flag` to false
+                to hide the profile and logout tabs in the nav bar
+            */
+            var details = {
+                flag: false,
+                error: `ID Number and/or Password is incorrect.`
+            };
+
+            /*
+                render `../views/login.hbs`
+                display the errors
+            */
+            res.render('login', details);
+        }
     }
 }
 
